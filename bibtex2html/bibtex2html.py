@@ -37,6 +37,7 @@ Author(s): Jian Cheng (jian.cheng.1983@gmail.com)
 
 from __future__ import print_function
 import sys
+import locale
 
 PY2 = sys.version_info[0] == 2
 PY3 = sys.version_info[0] == 3
@@ -1996,6 +1997,21 @@ def write_entries_to_bibfile(bib_entries):
     print('Write %s (cleaned and selected) to %s' % (params['bibfile'], params['outbibfile']))
 
 
+def read_config(filename):
+    """Prefer UTF-8, with or without a BOM, over the system encoding."""
+    config = configparser.ConfigParser()
+    if PY2:
+        config.read(filename)
+    else:
+        try:
+            config.read(filename, encoding='utf-8-sig')
+        except UnicodeDecodeError:
+            # Start over in case part of the file was already parsed.
+            config = configparser.ConfigParser()
+            config.read(filename, encoding=locale.getpreferredencoding(False))
+    return config
+
+
 def main():
     args = docopt(__doc__, version='1.0')
 
@@ -2011,10 +2027,9 @@ def main():
 
     params['verbose'] = _verbose
 
-    config = configparser.ConfigParser()
     if args['--conf']:
         param_str = 'params'
-        config.read(_conffile)
+        config = read_config(_conffile)
         #  print config.items(param_str)
 
         #  strings, lists, dicts

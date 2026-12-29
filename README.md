@@ -31,6 +31,10 @@ pip install -r requirements.txt
 
 ## Examples
 
+Save configuration files (`--conf`) as UTF-8 so names and titles display
+correctly across systems. Python 3 also accepts a UTF-8 byte order mark
+and falls back to the system encoding for older files that are not valid UTF-8.
+
 #### To generate an html file 
 
 * Generate paper lists by type and by year using a configuration file. It requires access to google scholar.
